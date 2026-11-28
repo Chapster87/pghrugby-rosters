@@ -15,9 +15,9 @@ import { LEAGUE_LABEL } from "../../../../roster/_static/cloud-roster"
 
 import {
   archivePlayer,
+  deriveDisplayName,
   fetchPlayer,
   fetchPlayerHistory,
-  renamePlayer,
   resyncSlotPhoto,
   updatePlayer,
 } from "../../../_helpers/players"
@@ -50,7 +50,6 @@ export default function PlayerProfileShell() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
 
-  const [nameDraft, setNameDraft] = useState("")
   const [pasteUrl, setPasteUrl] = useState("")
   const [busy, setBusy] = useState<string | null>(null)
 
@@ -64,7 +63,6 @@ export default function PlayerProfileShell() {
         if (!active) return
         if (found) {
           setPlayer(found)
-          setNameDraft(found.display_name)
           setHistory(rows)
           setStatus("found")
         } else {
@@ -123,18 +121,35 @@ export default function PlayerProfileShell() {
     []
   )
 
-  async function commitName() {
+  async function commitFirstLast(first: string, last: string) {
     const current = player
     if (!current) return
-    const next = nameDraft.trim()
-    if (!next || next === current.display_name) return
+    const f = first.trim()
+    const l = last.trim()
+    if (f === (current.first_name ?? "") && l === (current.last_name ?? "")) {
+      return
+    }
+    const display = deriveDisplayName(f, l, current.display_name)
     await runAction("name", async () => {
-      await renamePlayer(current.id, next)
+      await updatePlayer(current.id, {
+        first_name: f || null,
+        last_name: l || null,
+        display_name: display,
+      })
       const refreshed = await fetchPlayer(current.id)
-      if (refreshed) {
-        setPlayer(refreshed)
-        setNameDraft(refreshed.display_name)
-      }
+      if (refreshed) setPlayer(refreshed)
+    })
+  }
+
+  async function commitNickname(value: string) {
+    const current = player
+    if (!current) return
+    const next = value.trim()
+    if (next === (current.nickname ?? "")) return
+    await runAction("nickname", async () => {
+      await updatePlayer(current.id, { nickname: next || null })
+      const refreshed = await fetchPlayer(current.id)
+      if (refreshed) setPlayer(refreshed)
     })
   }
 
@@ -277,32 +292,87 @@ export default function PlayerProfileShell() {
               </span>
 
               {isOperator ? (
-                <input
-                  type="text"
-                  className={s.nameInput}
-                  value={nameDraft}
-                  aria-label="Player name"
-                  onChange={(event) => setNameDraft(event.target.value)}
-                  onBlur={() => {
-                    void commitName()
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") {
-                      event.preventDefault()
-                      event.currentTarget.blur()
-                    } else if (event.key === "Escape") {
-                      setNameDraft(player.display_name)
-                      event.currentTarget.blur()
-                    }
-                  }}
-                />
+                <>
+                  <div className={s.nameRow}>
+                    <label className={s.field}>
+                      <span className={s.fieldLabel}>First name</span>
+                      <input
+                        key={`first-${player.id}-${player.first_name ?? ""}`}
+                        type="text"
+                        className={s.nameInput}
+                        placeholder="First"
+                        defaultValue={player.first_name ?? ""}
+                        onBlur={(event) => {
+                          void commitFirstLast(
+                            event.currentTarget.value,
+                            player.last_name ?? ""
+                          )
+                        }}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter") {
+                            event.preventDefault()
+                            event.currentTarget.blur()
+                          }
+                        }}
+                      />
+                    </label>
+                    <label className={s.field}>
+                      <span className={s.fieldLabel}>Last name</span>
+                      <input
+                        key={`last-${player.id}-${player.last_name ?? ""}`}
+                        type="text"
+                        className={s.nameInput}
+                        placeholder="Last"
+                        defaultValue={player.last_name ?? ""}
+                        onBlur={(event) => {
+                          void commitFirstLast(
+                            player.first_name ?? "",
+                            event.currentTarget.value
+                          )
+                        }}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter") {
+                            event.preventDefault()
+                            event.currentTarget.blur()
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
+                  <div className={s.field}>
+                    <span className={s.fieldLabel}>Display name</span>
+                    <span className={s.readonlyValue}>
+                      {player.display_name || "—"}
+                    </span>
+                  </div>
+                  <label className={s.field}>
+                    <span className={s.fieldLabel}>Nickname</span>
+                    <input
+                      key={`nickname-${player.id}`}
+                      type="text"
+                      className={s.nicknameInput}
+                      placeholder="Optional"
+                      defaultValue={player.nickname ?? ""}
+                      onBlur={(event) => {
+                        void commitNickname(event.currentTarget.value)
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") {
+                          event.preventDefault()
+                          event.currentTarget.blur()
+                        }
+                      }}
+                    />
+                  </label>
+                </>
               ) : (
-                <h1 className={s.name}>{player.display_name}</h1>
+                <>
+                  <h1 className={s.name}>{player.display_name}</h1>
+                  {player.nickname ? (
+                    <span className={s.nickname}>“{player.nickname}”</span>
+                  ) : null}
+                </>
               )}
-
-              {player.nickname ? (
-                <span className={s.nickname}>“{player.nickname}”</span>
-              ) : null}
 
               {player.archived_at ? (
                 <span className={s.archived}>Archived</span>
