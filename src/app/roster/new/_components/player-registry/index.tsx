@@ -13,8 +13,8 @@ import { toEmbeddableImageUrl } from "../../_helpers/image-url"
 import {
   archivePlayer,
   createPlayer,
+  deriveDisplayName,
   fetchPlayersForLeague,
-  renamePlayer,
   updatePlayer,
 } from "../../../../players/_helpers/players"
 import type { PlayerRow } from "../../../../players/_static/player"
@@ -144,16 +144,6 @@ export default function PlayerRegistryPanel({
     })
   }
 
-  async function commitName(value: string) {
-    if (!selected) return
-    const next = value.trim()
-    if (!next || next === selected.display_name) return
-    await runAction("name", async () => {
-      await renamePlayer(selected.id, next)
-      await reload(selected.id)
-    })
-  }
-
   async function commitNickname(value: string) {
     if (!selected) return
     const next = value.trim()
@@ -171,8 +161,8 @@ export default function PlayerRegistryPanel({
     if (f === (selected.first_name ?? "") && l === (selected.last_name ?? "")) {
       return
     }
-    // First/last are the structured source; keep display_name in step.
-    const display = [f, l].filter(Boolean).join(" ") || selected.display_name
+    // First/last are the structured source; the display form follows them.
+    const display = deriveDisplayName(f, l, selected.display_name)
     await runAction("name", async () => {
       await updatePlayer(selected.id, {
         first_name: f || null,
@@ -391,27 +381,12 @@ export default function PlayerRegistryPanel({
                 <span className={s.leagueBadge}>
                   {LEAGUE_LABEL[selected.league]}
                 </span>
-                <label className={s.field}>
+                <div className={s.field}>
                   <span className={s.fieldLabel}>Display name</span>
-                  <input
-                    key={`name-${selected.id}-${selected.display_name}`}
-                    type="text"
-                    className={s.nameInput}
-                    defaultValue={selected.display_name}
-                    onBlur={(event) => {
-                      void commitName(event.currentTarget.value)
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter") {
-                        event.preventDefault()
-                        event.currentTarget.blur()
-                      } else if (event.key === "Escape") {
-                        event.currentTarget.value = selected.display_name
-                        event.currentTarget.blur()
-                      }
-                    }}
-                  />
-                </label>
+                  <span className={s.readonlyValue}>
+                    {selected.display_name || "—"}
+                  </span>
+                </div>
                 <div className={s.nameRow}>
                   <label className={s.field}>
                     <span className={s.fieldLabel}>First name</span>

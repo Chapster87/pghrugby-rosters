@@ -17,6 +17,7 @@ import {
   archivePlayer,
   fetchPlayer,
   fetchPlayerHistory,
+  renamePlayer,
   resyncSlotPhoto,
   updatePlayer,
 } from "../../../_helpers/players"
@@ -128,8 +129,12 @@ export default function PlayerProfileShell() {
     const next = nameDraft.trim()
     if (!next || next === current.display_name) return
     await runAction("name", async () => {
-      await updatePlayer(current.id, { display_name: next })
-      setPlayer({ ...current, display_name: next })
+      await renamePlayer(current.id, next)
+      const refreshed = await fetchPlayer(current.id)
+      if (refreshed) {
+        setPlayer(refreshed)
+        setNameDraft(refreshed.display_name)
+      }
     })
   }
 

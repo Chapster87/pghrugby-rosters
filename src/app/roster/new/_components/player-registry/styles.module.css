@@ -261,6 +261,19 @@
   color: var(--color-grey-600);
 }
 
+.readonlyValue {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid var(--color-grey-200);
+  border-radius: 6px;
+  background: var(--color-grey-100);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-black);
+}
+
 .nameRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

@@ -151,6 +151,23 @@ export function parseDisplayName(name: string): {
   return { first_name: first, last_name: last }
 }
 
+/**
+ * Display name for a player: `F. Last` when both parts are known, otherwise
+ * the fallback (the current display name). Multi-initial first names (`C.J.`)
+ * keep the fallback so the extra initial is not lost.
+ */
+export function deriveDisplayName(
+  first: string | null | undefined,
+  last: string | null | undefined,
+  fallback: string
+): string {
+  const f = (first ?? "").trim()
+  const l = (last ?? "").trim()
+  if (!f || !l) return fallback
+  if (f.includes(".")) return fallback
+  return `${f.charAt(0).toUpperCase()}. ${l}`
+}
+
 /** Add a player to the registry. */
 export async function createPlayer(input: {
   display_name: string
@@ -162,7 +179,7 @@ export async function createPlayer(input: {
   const { data, error } = await supabase
     .from("players")
     .insert({
-      display_name: displayName,
+      display_name: deriveDisplayName(first_name, last_name, displayName),
       first_name,
       last_name,
       photo_url: input.photo_url ?? null,
@@ -174,7 +191,7 @@ export async function createPlayer(input: {
   return data as PlayerRow
 }
 
-/** Rename a player, re-deriving first/last from the new display name. */
+/** Rename a player, re-deriving first/last and the display form. */
 export async function renamePlayer(
   id: string,
   displayName: string
@@ -183,7 +200,11 @@ export async function renamePlayer(
   const { first_name, last_name } = parseDisplayName(trimmed)
   const { error } = await supabase
     .from("players")
-    .update({ display_name: trimmed, first_name, last_name })
+    .update({
+      display_name: deriveDisplayName(first_name, last_name, trimmed),
+      first_name,
+      last_name,
+    })
     .eq("id", id)
   if (error) throw postgrestError(error, "Could not rename this player.")
 }
