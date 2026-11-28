@@ -4,6 +4,12 @@ import type { LeagueId } from "../../roster/_static/cloud-roster"
 export type PlayerRow = {
   id: string
   display_name: string
+  /** Given name when known; null for legacy initial-only names. */
+  first_name: string | null
+  /** Family name. */
+  last_name: string | null
+  /** Optional nickname (e.g. "Ni-Ni"). */
+  nickname: string | null
   /** The *current* photo. Roster Slots freeze their own copy at save. */
   photo_url: string | null
   league: LeagueId
@@ -37,4 +43,28 @@ export type PlayerHistoryRow = {
   /** Leadership mark (C / VC) when present. */
   title: string | null
   photo_url: string | null
+}
+
+/**
+ * A legacy/alternate name string that resolves to a player. One row per name
+ * form seen in saved Rosters (e.g. both "Jasmine Arment" and "J. Arment").
+ */
+export type PlayerAlias = {
+  player_id: string
+  league: LeagueId
+  alias_name: string
+}
+
+/**
+ * A distinct player name found in saved Roster slots (the `legacy_player_names`
+ * view). Used by the migration review surface to compare legacy names against
+ * the seeded `players` rows.
+ */
+export type LegacyPlayerName = {
+  league: LeagueId
+  player_name: string
+  slot_rows: number
+  roster_count: number
+  latest_match: string | null
+  sample_photo_url: string | null
 }

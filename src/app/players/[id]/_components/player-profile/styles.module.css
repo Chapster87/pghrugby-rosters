@@ -199,6 +199,12 @@
   color: var(--color-danger);
 }
 
+.nickname {
+  font-size: 13px;
+  font-style: italic;
+  color: var(--color-grey-600);
+}
+
 .photoActions {
   display: flex;
   flex-direction: column;

@@ -295,6 +295,10 @@ export default function PlayerProfileShell() {
                 <h1 className={s.name}>{player.display_name}</h1>
               )}
 
+              {player.nickname ? (
+                <span className={s.nickname}>“{player.nickname}”</span>
+              ) : null}
+
               {player.archived_at ? (
                 <span className={s.archived}>Archived</span>
               ) : null}
@@ -364,7 +368,9 @@ export default function PlayerProfileShell() {
                 </div>
                 <div className={s.stat}>
                   <dt className={s.statLabel}>Most played</dt>
-                  <dd className={s.statValue}>{aggregates.mostCommon || "—"}</dd>
+                  <dd className={s.statValue}>
+                    {aggregates.mostCommon || "—"}
+                  </dd>
                 </div>
               </dl>
             ) : null}
@@ -417,7 +423,10 @@ export default function PlayerProfileShell() {
                     <span className={s.historyPosition}>
                       {row.position || "—"}
                       {row.title ? (
-                        <span className={s.historyTitleMark}> ({row.title})</span>
+                        <span className={s.historyTitleMark}>
+                          {" "}
+                          ({row.title})
+                        </span>
                       ) : null}
                     </span>
                     <span className={s.historyJersey}>#{row.jersey}</span>
