@@ -27,6 +27,15 @@ export const isCloudinaryConfigured = Boolean(
   CLOUDINARY_CLOUD_NAME && CLOUDINARY_UPLOAD_PRESET
 )
 
+/**
+ * When true, the Media Library uses SAML SSO (e.g. Google Workspace as the
+ * IdP), so an Operator with an active SSO session can skip the Cloudinary
+ * login. Requires SAML to be configured on the Cloudinary account; leave it
+ * off otherwise.
+ */
+export const CLOUDINARY_USE_SAML =
+  process.env.NEXT_PUBLIC_CLOUDINARY_USE_SAML === "true"
+
 /** Widget scripts. Both are plain browser globals served from Cloudinary's CDN. */
 export const CLOUDINARY_UPLOAD_WIDGET_SRC =
   "https://upload-widget.cloudinary.com/global/all.js"

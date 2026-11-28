@@ -19,6 +19,7 @@ import {
   CLOUDINARY_MEDIA_LIBRARY_SRC,
   CLOUDINARY_UPLOAD_PRESET,
   CLOUDINARY_UPLOAD_WIDGET_SRC,
+  CLOUDINARY_USE_SAML,
   cloudinaryFolderFor,
   isCloudinaryConfigured,
   type CloudinarySurface,
@@ -47,6 +48,8 @@ export type CloudinaryWidgetOptions = {
   league?: "mens" | "womens"
   /** Override the calendar year used in the player-photo folder. */
   year?: number
+  /** Operator email, pre-filled for SAML SSO when enabled. */
+  username?: string
 }
 
 /** Raw asset shape returned by the widgets (subset we rely on). */
@@ -289,6 +292,11 @@ export async function openMediaLibrary(
         multiple: false,
         max_files: 1,
         default_transformations: [[{ quality: "auto" }]],
+        // SAML SSO: when the account is configured for it, an Operator with an
+        // active SSO session skips the Cloudinary login. `username` pre-fills
+        // the identity so the IdP can match the session.
+        ...(CLOUDINARY_USE_SAML ? { use_saml: true } : {}),
+        ...(options.username ? { username: options.username } : {}),
       },
       (data) => {
         const assets = (data.assets ?? [])

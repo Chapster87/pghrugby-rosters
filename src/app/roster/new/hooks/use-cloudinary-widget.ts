@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 
+import { useAuth } from "@/hooks/use-auth"
+
 import {
   openMediaLibrary,
   openUploadWidget,
@@ -42,6 +44,7 @@ export type UseCloudinaryWidgetResult = {
 export function useCloudinaryWidget(): UseCloudinaryWidgetResult {
   const [status, setStatus] = useState<CloudinaryWidgetStatus>("idle")
   const [error, setError] = useState<string | null>(null)
+  const { user } = useAuth()
 
   // Avoid setting state after the panel unmounts mid-widget.
   const mountedRef = useRef(true)
@@ -112,7 +115,7 @@ export function useCloudinaryWidget(): UseCloudinaryWidgetResult {
       }
       if (mountedRef.current) setError(null)
       try {
-        return await openMediaLibrary(options)
+        return await openMediaLibrary({ ...options, username: user?.email })
       } catch (caught) {
         if (mountedRef.current) {
           setStatus("error")
@@ -125,7 +128,7 @@ export function useCloudinaryWidget(): UseCloudinaryWidgetResult {
         return []
       }
     },
-    []
+    [user]
   )
 
   return {
