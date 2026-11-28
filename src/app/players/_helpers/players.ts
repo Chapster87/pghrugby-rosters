@@ -5,12 +5,7 @@ import type {
   CloudRosterState,
   LeagueId,
 } from "../../roster/_static/cloud-roster"
-import type {
-  LegacyPlayerName,
-  PlayerAlias,
-  PlayerHistoryRow,
-  PlayerRow,
-} from "../_static/player"
+import type { PlayerHistoryRow, PlayerRow } from "../_static/player"
 
 function postgrestError(
   error: { message?: string } | null,
@@ -45,43 +40,6 @@ export async function fetchPlayerHistory(
   if (error)
     throw postgrestError(error, "Could not load this player's history.")
   return (data as PlayerHistoryRow[] | null) ?? []
-}
-
-/** Every player in the registry, for the migration review surface. */
-export async function fetchAllPlayers(): Promise<PlayerRow[]> {
-  const { data, error } = await supabase
-    .from("players")
-    .select("*")
-    .order("league")
-    .order("display_name")
-  if (error) throw postgrestError(error, "Could not load players.")
-  return (data as PlayerRow[] | null) ?? []
-}
-
-/**
- * Every legacy/alternate name string that resolves to a player. Lets the review
- * surface and the backfill map both name forms to one player.
- */
-export async function fetchPlayerAliases(): Promise<PlayerAlias[]> {
-  const { data, error } = await supabase
-    .from("player_aliases")
-    .select("player_id, league, alias_name")
-  if (error) throw postgrestError(error, "Could not load player aliases.")
-  return (data as PlayerAlias[] | null) ?? []
-}
-
-/**
- * Distinct player names found in saved Roster slots, with usage counts.
- * Reads the `legacy_player_names` view (authenticated only).
- */
-export async function fetchLegacyPlayerNames(): Promise<LegacyPlayerName[]> {
-  const { data, error } = await supabase
-    .from("legacy_player_names")
-    .select("*")
-    .order("league")
-    .order("player_name")
-  if (error) throw postgrestError(error, "Could not load legacy player names.")
-  return (data as LegacyPlayerName[] | null) ?? []
 }
 
 /** Every player in one League, ordered by display name. */

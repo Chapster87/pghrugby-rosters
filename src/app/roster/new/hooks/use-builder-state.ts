@@ -31,10 +31,6 @@ import {
   saveSponsors,
 } from "../_helpers/storage"
 import {
-  removePlayerLibraryEntry as removeCloudPlayerLibraryEntry,
-  upsertPlayerLibraryEntries,
-} from "../../_helpers/player-library"
-import {
   createPlayer,
   fetchPlayerRegistry,
 } from "../../../players/_helpers/players"
@@ -85,14 +81,6 @@ export type UseBuilderStateResult = {
   ) => void
   /** Create a registry player and make it immediately selectable. */
   addPlayer: (name: string) => Promise<PlayerRow | null>
-  upsertPlayerLibraryEntry: (name: string, photoUrl: string) => void
-  removePlayerLibraryEntry: (name: string) => void
-  /**
-   * Rename a library entry, keeping its photo. Matching Roster Slots are
-   * renamed too so their photos keep filling in. Returns an error message,
-   * or null on success.
-   */
-  renamePlayerLibraryEntry: (oldName: string, newName: string) => string | null
   setSponsors: (sponsors: Sponsors) => void
   updateSponsorSlot: (index: number, dataUrl: string) => void
   clearSponsorSlot: (index: number) => void
@@ -338,109 +326,6 @@ export function useBuilderState(
     [state.draft.league]
   )
 
-  const upsertPlayerLibraryEntry = useCallback(
-    (name: string, photoUrl: string) => {
-      const trimmed = name.trim()
-      if (!trimmed || !photoUrl) return
-      const league = state.draft.league
-      if (!league) return // Library is per-League; the panel gates on a League.
-      setState((prev) => {
-        const playerLibrary = {
-          ...prev.playerLibrary,
-          [trimmed]: photoUrl,
-        }
-        savePlayerLibrary(league, playerLibrary)
-        // Working-week slots naming this player take the new URL; past
-        // Rosters already freeze on their own row and are unaffected.
-        const slots = { ...prev.draft.slots }
-        let slotsChanged = false
-        for (const [numStr, slot] of Object.entries(slots)) {
-          if (slot.name.trim() === trimmed && slot.photoUrl !== photoUrl) {
-            slots[Number(numStr)] = { ...slot, photoUrl }
-            slotsChanged = true
-          }
-        }
-        const draft = slotsChanged ? { ...prev.draft, slots } : prev.draft
-        if (slotsChanged && !seed) saveDraft(draft)
-        return { ...prev, playerLibrary, draft }
-      })
-      if (userId) {
-        void upsertPlayerLibraryEntries(league, [
-          { player_name: trimmed, photo_url: photoUrl },
-        ]).catch(() => {})
-      }
-    },
-    [seed, state.draft.league, userId]
-  )
-
-  const removePlayerLibraryEntry = useCallback(
-    (name: string) => {
-      const league = state.draft.league
-      if (!league) return
-      setState((prev) => {
-        if (!(name in prev.playerLibrary)) return prev
-        const playerLibrary = { ...prev.playerLibrary }
-        delete playerLibrary[name]
-        savePlayerLibrary(league, playerLibrary)
-        return { ...prev, playerLibrary }
-      })
-      if (userId) {
-        void removeCloudPlayerLibraryEntry(league, name).catch(() => {})
-      }
-    },
-    [state.draft.league, userId]
-  )
-
-  const renamePlayerLibraryEntry = useCallback(
-    (oldName: string, newName: string): string | null => {
-      const league = state.draft.league
-      if (!league) return "Choose a League before renaming players."
-      const from = oldName.trim()
-      const to = newName.trim()
-      if (!to) return "Player name can't be empty."
-      if (to === from) return null
-      const photoUrl = state.playerLibrary[from]
-      if (!photoUrl) return "Player not found in the library."
-      if (to in state.playerLibrary) {
-        return "A player with that name already exists."
-      }
-
-      // Move the entry so the photo follows the new name (local + cloud).
-      const playerLibrary = { ...state.playerLibrary }
-      delete playerLibrary[from]
-      playerLibrary[to] = photoUrl
-      savePlayerLibrary(league, playerLibrary)
-      setState((prev) => ({ ...prev, playerLibrary }))
-      if (userId) {
-        void upsertPlayerLibraryEntries(league, [
-          { player_name: to, photo_url: photoUrl },
-        ])
-          .then(() => removeCloudPlayerLibraryEntry(league, from))
-          .catch(() => {})
-      }
-
-      // Rename any Roster Slot already using the old name so its photo keeps
-      // matching — orphaned names would silently lose their photo.
-      const slotRenames: Array<[number, string]> = []
-      for (const [numStr, slot] of Object.entries(state.draft.slots)) {
-        if (slot.name.trim() === from) slotRenames.push([Number(numStr), to])
-      }
-      if (slotRenames.length > 0) {
-        setState((prev) => {
-          const slots = { ...prev.draft.slots }
-          for (const [num, name] of slotRenames) {
-            slots[num] = { ...slots[num], name }
-          }
-          const draft: Draft = { ...prev.draft, slots }
-          if (!seed) saveDraft(draft)
-          return { ...prev, draft }
-        })
-      }
-      return null
-    },
-    [seed, state.draft.league, state.draft.slots, state.playerLibrary, userId]
-  )
-
   const setSponsorsState = useCallback((sponsors: Sponsors) => {
     saveSponsors(sponsors)
     setState((prev) => ({ ...prev, sponsors }))
@@ -592,9 +477,6 @@ export function useBuilderState(
     updateRosterSlot,
     setPlayerLibrary,
     addPlayer,
-    upsertPlayerLibraryEntry,
-    removePlayerLibraryEntry,
-    renamePlayerLibraryEntry,
     setSponsors: setSponsorsState,
     updateSponsorSlot,
     clearSponsorSlot,
