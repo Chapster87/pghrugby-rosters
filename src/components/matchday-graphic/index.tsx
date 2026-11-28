@@ -17,6 +17,7 @@ import { corsModeForImageSrc } from "../../app/roster/new/_helpers/export-png"
 import { formatKickoff } from "../../app/roster/new/_helpers/format-kickoff"
 import { formatMatchDate } from "../../app/roster/new/_helpers/format-match-date"
 import { resolveSlotPhotoSrc } from "../../app/roster/new/_helpers/resolve-slot-photo"
+import { toRosterDisplayName } from "../../app/roster/new/_helpers/display-name"
 
 import s from "./styles.module.css"
 
@@ -136,7 +137,7 @@ function SlotCell({
         </span>
       </div>
       <div className={s.name}>
-        {slot.name || "—"}
+        {toRosterDisplayName(slot.name) || "—"}
         {slot.title ? (
           <span className={s.nameTitle}> ({slot.title})</span>
         ) : null}
