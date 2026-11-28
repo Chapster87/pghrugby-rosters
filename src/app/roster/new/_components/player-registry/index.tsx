@@ -24,8 +24,11 @@ import s from "./styles.module.css"
 type PlayerRegistryPanelProps = {
   /** Active Roster League — the registry is split per League. */
   league: LeagueId | ""
-  /** Push the derived name → photo map into the builder for slot resolution. */
-  onLibraryChange: (library: PlayerLibrary) => void
+  /** Push the derived name → photo map and name → id map into the builder. */
+  onLibraryChange: (
+    library: PlayerLibrary,
+    idsByName: Record<string, string>
+  ) => void
 }
 
 /**
@@ -57,11 +60,13 @@ export default function PlayerRegistryPanel({
   const syncLibrary = useCallback(
     (rows: PlayerRow[]) => {
       const library: PlayerLibrary = {}
+      const idsByName: Record<string, string> = {}
       for (const player of rows) {
         if (player.archived_at) continue
         library[player.display_name] = player.photo_url ?? ""
+        idsByName[player.display_name] = player.id
       }
-      onLibraryChange(library)
+      onLibraryChange(library, idsByName)
     },
     [onLibraryChange]
   )

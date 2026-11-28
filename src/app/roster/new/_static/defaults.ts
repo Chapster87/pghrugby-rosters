@@ -63,6 +63,7 @@ export function createDefaultBuilderState(): BuilderState {
   return {
     draft: createEmptyDraft(),
     playerLibrary: createEmptyPlayerLibrary(),
+    playerIdsByName: {},
     sponsors: createEmptySponsors(),
     sponsorsIsCustom: false,
     clubLogo: null,

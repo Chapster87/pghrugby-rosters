@@ -115,6 +115,25 @@ export async function fetchPlayersAsLibrary(
 }
 
 /**
+ * The registry as both the builder's name → photo map and a name → id map, so
+ * a Roster Slot can carry its player link alongside the frozen photo.
+ */
+export async function fetchPlayerRegistry(league: LeagueId): Promise<{
+  library: PlayerLibrary
+  idsByName: Record<string, string>
+}> {
+  const players = await fetchPlayersForLeague(league)
+  const library: PlayerLibrary = {}
+  const idsByName: Record<string, string> = {}
+  for (const player of players) {
+    if (player.archived_at) continue
+    library[player.display_name] = player.photo_url ?? ""
+    idsByName[player.display_name] = player.id
+  }
+  return { library, idsByName }
+}
+
+/**
  * Split a display name into first/last. Initial forms ("A. Deroy") leave
  * first_name null; single tokens ("Zim") become the last name.
  */

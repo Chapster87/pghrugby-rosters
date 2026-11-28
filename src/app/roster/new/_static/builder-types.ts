@@ -68,6 +68,8 @@ export const SPONSOR_SLOT_COUNT = 6
 export type BuilderState = {
   draft: Draft
   playerLibrary: PlayerLibrary
+  /** Display name → player id for the active League (registry-backed). */
+  playerIdsByName: Record<string, string>
   sponsors: Sponsors
   /** False = sponsors follow league defaults; true = custom set. */
   sponsorsIsCustom: boolean

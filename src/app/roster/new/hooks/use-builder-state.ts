@@ -34,7 +34,7 @@ import {
   removePlayerLibraryEntry as removeCloudPlayerLibraryEntry,
   upsertPlayerLibraryEntries,
 } from "../../_helpers/player-library"
-import { fetchPlayersAsLibrary } from "../../../players/_helpers/players"
+import { fetchPlayerRegistry } from "../../../players/_helpers/players"
 import {
   fetchLeagueDefaults,
   upsertLeagueDefaults,
@@ -75,7 +75,10 @@ export type UseBuilderStateResult = {
   setActiveFormat: (format: GraphicFormatId) => void
   updateMatchDetails: (patch: Partial<MatchDetails>) => void
   updateRosterSlot: (number: number, patch: Partial<RosterSlotValue>) => void
-  setPlayerLibrary: (library: PlayerLibrary) => void
+  setPlayerLibrary: (
+    library: PlayerLibrary,
+    idsByName?: Record<string, string>
+  ) => void
   upsertPlayerLibraryEntry: (name: string, photoUrl: string) => void
   removePlayerLibraryEntry: (name: string) => void
   /**
@@ -133,6 +136,7 @@ export function useBuilderState(
       setState({
         draft: seed.draft,
         playerLibrary: loadPlayerLibrary(seed.draft.league || "mens"),
+        playerIdsByName: {},
         sponsors: seed.sponsors,
         sponsorsIsCustom: seed.sponsorsIsCustom,
         clubLogo: seed.clubLogo,
@@ -147,6 +151,7 @@ export function useBuilderState(
         playerLibrary: draft.league
           ? loadPlayerLibrary(draft.league)
           : createEmptyPlayerLibrary(),
+        playerIdsByName: {},
         sponsors: loadSponsors(),
         sponsorsIsCustom: false,
         clubLogo: loadClubLogo(),
@@ -176,11 +181,15 @@ export function useBuilderState(
     }
 
     let active = true
-    fetchPlayersAsLibrary(league)
-      .then((cloud) => {
+    fetchPlayerRegistry(league)
+      .then(({ library, idsByName }) => {
         if (!active) return
-        savePlayerLibrary(league, cloud)
-        setState((prev) => ({ ...prev, playerLibrary: cloud }))
+        savePlayerLibrary(league, library)
+        setState((prev) => ({
+          ...prev,
+          playerLibrary: library,
+          playerIdsByName: idsByName,
+        }))
       })
       .catch(() => {
         if (!active) return
@@ -281,9 +290,16 @@ export function useBuilderState(
             nextName && prev.playerLibrary[nextName]
               ? prev.playerLibrary[nextName]
               : ""
+          // Re-resolve the registry link on every name change: set it when the
+          // name matches a player, clear it otherwise. Keeps player_id correct
+          // without a separate reconcile pass.
+          const playerId = nextName
+            ? (prev.playerIdsByName[nextName] ?? "")
+            : ""
           nextPatch = {
             ...patch,
             photoUrl: nextName ? libraryUrl : "",
+            playerId,
           }
         }
         const draft: Draft = {
@@ -301,11 +317,15 @@ export function useBuilderState(
   )
 
   const setPlayerLibrary = useCallback(
-    (library: PlayerLibrary) => {
+    (library: PlayerLibrary, idsByName?: Record<string, string>) => {
       const league = state.draft.league
       if (!league) return
       savePlayerLibrary(league, library)
-      setState((prev) => ({ ...prev, playerLibrary: library }))
+      setState((prev) => ({
+        ...prev,
+        playerLibrary: library,
+        playerIdsByName: idsByName ?? prev.playerIdsByName,
+      }))
     },
     [state.draft.league]
   )
