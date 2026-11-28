@@ -23,9 +23,7 @@ export type UseCloudinaryWidgetResult = {
    * Upload a new file. Resolves with the asset, or `null` when the Operator
    * closed the widget without uploading.
    */
-  upload: (
-    options: CloudinaryWidgetOptions
-  ) => Promise<CloudinaryAsset | null>
+  upload: (options: CloudinaryWidgetOptions) => Promise<CloudinaryAsset | null>
   /**
    * Pick an existing asset from the Media Library. Resolves with the selection,
    * or `[]` when nothing was inserted.
@@ -57,7 +55,7 @@ export function useCloudinaryWidget(): UseCloudinaryWidgetResult {
   const clearError = useCallback(() => setError(null), [])
 
   const run = useCallback(
-    async <T,>(task: () => Promise<T>, fallback: T): Promise<T> => {
+    async <T>(task: () => Promise<T>, fallback: T): Promise<T> => {
       if (!isCloudinaryConfigured) {
         if (mountedRef.current) {
           setStatus("error")
@@ -98,10 +96,36 @@ export function useCloudinaryWidget(): UseCloudinaryWidgetResult {
     [run]
   )
 
+  // The Media Library has no close callback, so its promise only settles on
+  // insert. Do not hold a "loading" status for it — the modal is the feedback,
+  // and a dismissed widget must not leave the button spinning.
   const pick = useCallback(
-    (options: CloudinaryWidgetOptions) =>
-      run<CloudinaryAsset[]>(() => openMediaLibrary(options), []),
-    [run]
+    async (options: CloudinaryWidgetOptions): Promise<CloudinaryAsset[]> => {
+      if (!isCloudinaryConfigured) {
+        if (mountedRef.current) {
+          setStatus("error")
+          setError(
+            "Cloudinary is not configured. Set NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME and NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET."
+          )
+        }
+        return []
+      }
+      if (mountedRef.current) setError(null)
+      try {
+        return await openMediaLibrary(options)
+      } catch (caught) {
+        if (mountedRef.current) {
+          setStatus("error")
+          setError(
+            caught instanceof Error
+              ? caught.message
+              : "The Cloudinary Media Library could not be opened."
+          )
+        }
+        return []
+      }
+    },
+    []
   )
 
   return {

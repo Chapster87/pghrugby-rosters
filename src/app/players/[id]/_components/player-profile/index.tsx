@@ -168,20 +168,6 @@ export default function PlayerProfileShell() {
     })
   }
 
-  async function handleUploadPhoto() {
-    const current = player
-    if (!current) return
-    const asset = await cloudinary.upload({
-      surface: "playerPhoto",
-      league: current.league,
-    })
-    if (!asset) return
-    await runAction("photo", async () => {
-      await updatePlayer(current.id, { photo_url: asset.secureUrl })
-      setPlayer({ ...current, photo_url: asset.secureUrl })
-    })
-  }
-
   async function handlePastePhoto() {
     const current = player
     if (!current) return
@@ -308,19 +294,9 @@ export default function PlayerProfileShell() {
                     type="button"
                     size="small"
                     onClick={handlePickPhoto}
-                    isLoading={cloudinary.status === "loading"}
                     disabled={!cloudinary.configured || busy !== null}
                   >
-                    Choose from library
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="small"
-                    onClick={handleUploadPhoto}
-                    disabled={!cloudinary.configured || busy !== null}
-                  >
-                    Upload new
+                    Choose photo
                   </Button>
                   <div className={s.pasteRow}>
                     <input
