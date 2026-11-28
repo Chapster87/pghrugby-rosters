@@ -164,6 +164,25 @@ export default function PlayerRegistryPanel({
     })
   }
 
+  async function commitFirstLast(first: string, last: string) {
+    if (!selected) return
+    const f = first.trim()
+    const l = last.trim()
+    if (f === (selected.first_name ?? "") && l === (selected.last_name ?? "")) {
+      return
+    }
+    // First/last are the structured source; keep display_name in step.
+    const display = [f, l].filter(Boolean).join(" ") || selected.display_name
+    await runAction("name", async () => {
+      await updatePlayer(selected.id, {
+        first_name: f || null,
+        last_name: l || null,
+        display_name: display,
+      })
+      await reload(selected.id)
+    })
+  }
+
   async function handleReplacePhoto() {
     if (!selected) return
     const asset = await cloudinary.upload({
@@ -336,7 +355,7 @@ export default function PlayerRegistryPanel({
                   <label className={s.field}>
                     <span className={s.fieldLabel}>Display name</span>
                     <input
-                      key={`name-${selected.id}`}
+                      key={`name-${selected.id}-${selected.display_name}`}
                       type="text"
                       className={s.nameInput}
                       defaultValue={selected.display_name}
@@ -354,6 +373,52 @@ export default function PlayerRegistryPanel({
                       }}
                     />
                   </label>
+                  <div className={s.nameRow}>
+                    <label className={s.field}>
+                      <span className={s.fieldLabel}>First name</span>
+                      <input
+                        key={`first-${selected.id}-${selected.first_name ?? ""}`}
+                        type="text"
+                        className={s.nameInput}
+                        placeholder="First"
+                        defaultValue={selected.first_name ?? ""}
+                        onBlur={(event) => {
+                          void commitFirstLast(
+                            event.currentTarget.value,
+                            selected.last_name ?? ""
+                          )
+                        }}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter") {
+                            event.preventDefault()
+                            event.currentTarget.blur()
+                          }
+                        }}
+                      />
+                    </label>
+                    <label className={s.field}>
+                      <span className={s.fieldLabel}>Last name</span>
+                      <input
+                        key={`last-${selected.id}-${selected.last_name ?? ""}`}
+                        type="text"
+                        className={s.nameInput}
+                        placeholder="Last"
+                        defaultValue={selected.last_name ?? ""}
+                        onBlur={(event) => {
+                          void commitFirstLast(
+                            selected.first_name ?? "",
+                            event.currentTarget.value
+                          )
+                        }}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter") {
+                            event.preventDefault()
+                            event.currentTarget.blur()
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
                   <label className={s.field}>
                     <span className={s.fieldLabel}>Nickname</span>
                     <input
@@ -373,11 +438,6 @@ export default function PlayerRegistryPanel({
                       }}
                     />
                   </label>
-                  <p className={s.derived}>
-                    {selected.first_name || selected.last_name
-                      ? `First: ${selected.first_name ?? "—"} · Last: ${selected.last_name ?? "—"}`
-                      : "No structured name yet."}
-                  </p>
                 </div>
               </div>
 
