@@ -6,7 +6,7 @@ import type { UseBuilderStateResult } from "../../new/hooks/use-builder-state"
 import MatchDetailsPanel from "../../new/_components/match-details"
 import BackgroundImagePanel from "../../new/_components/background-image"
 import ClubLogoPanel from "../../new/_components/club-logo"
-import PlayerLibraryPanel from "../../new/_components/player-library"
+import PlayerRegistryPanel from "../../new/_components/player-registry"
 import PreviewPanel from "../../new/_components/preview"
 import RosterSlotsPanel from "../../new/_components/roster-slots"
 import SponsorsPanel from "../../new/_components/sponsors"
@@ -57,13 +57,9 @@ export default function RosterEditor({ builder }: RosterEditorProps) {
         </Tabs.Content>
 
         <Tabs.Content className={s.tabPanel} value="library">
-          <PlayerLibraryPanel
-            library={builder.playerLibrary}
-            clubLogoSrc={builder.clubLogoSrc}
+          <PlayerRegistryPanel
             league={builder.draft.league}
-            onUpsert={builder.upsertPlayerLibraryEntry}
-            onRemove={builder.removePlayerLibraryEntry}
-            onRename={builder.renamePlayerLibraryEntry}
+            onLibraryChange={builder.setPlayerLibrary}
           />
         </Tabs.Content>
 

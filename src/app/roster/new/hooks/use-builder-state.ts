@@ -31,10 +31,10 @@ import {
   saveSponsors,
 } from "../_helpers/storage"
 import {
-  fetchPlayerLibrary,
   removePlayerLibraryEntry as removeCloudPlayerLibraryEntry,
   upsertPlayerLibraryEntries,
 } from "../../_helpers/player-library"
+import { fetchPlayersAsLibrary } from "../../../players/_helpers/players"
 import {
   fetchLeagueDefaults,
   upsertLeagueDefaults,
@@ -160,11 +160,10 @@ export function useBuilderState(
   /* eslint-enable react-hooks/set-state-in-effect */
 
   /*
-    Cloud-shared Player Library, split by League. When signed in, cloud is the
-    source of truth: replace the local cache with the cloud set (do not push
-    local-only names back up — that resurrected deletes across tabs/sessions).
-    Explicit add/rename still upsert; remove still deletes. Signed out or
-    cloud unreachable — browser-local cache only. League change swaps the set.
+    Player registry, split by League. When signed in, the `players` table is the
+    source of truth: derive the builder's name → photo map from it (archived
+    players excluded). Signed out or cloud unreachable — browser-local cache
+    only. League change swaps the set.
   */
   useEffect(() => {
     const league = state.draft.league
@@ -177,7 +176,7 @@ export function useBuilderState(
     }
 
     let active = true
-    fetchPlayerLibrary(league)
+    fetchPlayersAsLibrary(league)
       .then((cloud) => {
         if (!active) return
         savePlayerLibrary(league, cloud)

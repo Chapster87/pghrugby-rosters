@@ -1,6 +1,10 @@
 import { supabase } from "@/utils/supabase"
 
-import type { CloudRosterState } from "../../roster/_static/cloud-roster"
+import type { PlayerLibrary } from "../../roster/new/_static/builder-types"
+import type {
+  CloudRosterState,
+  LeagueId,
+} from "../../roster/_static/cloud-roster"
 import type {
   LegacyPlayerName,
   PlayerAlias,
@@ -80,10 +84,101 @@ export async function fetchLegacyPlayerNames(): Promise<LegacyPlayerName[]> {
   return (data as LegacyPlayerName[] | null) ?? []
 }
 
+/** Every player in one League, ordered by display name. */
+export async function fetchPlayersForLeague(
+  league: LeagueId
+): Promise<PlayerRow[]> {
+  const { data, error } = await supabase
+    .from("players")
+    .select("*")
+    .eq("league", league)
+    .order("display_name")
+  if (error) throw postgrestError(error, "Could not load players.")
+  return (data as PlayerRow[] | null) ?? []
+}
+
+/**
+ * The registry as the builder's name → photo map (archived players excluded).
+ * Players without a photo map to "", so they still appear in the slot picker
+ * and fall back to the club crest on the graphic.
+ */
+export async function fetchPlayersAsLibrary(
+  league: LeagueId
+): Promise<PlayerLibrary> {
+  const players = await fetchPlayersForLeague(league)
+  const library: PlayerLibrary = {}
+  for (const player of players) {
+    if (player.archived_at) continue
+    library[player.display_name] = player.photo_url ?? ""
+  }
+  return library
+}
+
+/**
+ * Split a display name into first/last. Initial forms ("A. Deroy") leave
+ * first_name null; single tokens ("Zim") become the last name.
+ */
+export function parseDisplayName(name: string): {
+  first_name: string | null
+  last_name: string | null
+} {
+  const trimmed = name.trim()
+  if (!trimmed) return { first_name: null, last_name: null }
+  const spaceIndex = trimmed.indexOf(" ")
+  if (spaceIndex === -1) return { first_name: null, last_name: trimmed }
+  const first = trimmed.slice(0, spaceIndex)
+  const last = trimmed.slice(spaceIndex + 1).trim()
+  if (/^[A-Za-z]\.$/.test(first)) return { first_name: null, last_name: last }
+  return { first_name: first, last_name: last }
+}
+
+/** Add a player to the registry. */
+export async function createPlayer(input: {
+  display_name: string
+  league: LeagueId
+  photo_url?: string | null
+}): Promise<PlayerRow> {
+  const displayName = input.display_name.trim()
+  const { first_name, last_name } = parseDisplayName(displayName)
+  const { data, error } = await supabase
+    .from("players")
+    .insert({
+      display_name: displayName,
+      first_name,
+      last_name,
+      photo_url: input.photo_url ?? null,
+      league: input.league,
+    })
+    .select("*")
+    .single()
+  if (error) throw postgrestError(error, "Could not add this player.")
+  return data as PlayerRow
+}
+
+/** Rename a player, re-deriving first/last from the new display name. */
+export async function renamePlayer(
+  id: string,
+  displayName: string
+): Promise<void> {
+  const trimmed = displayName.trim()
+  const { first_name, last_name } = parseDisplayName(trimmed)
+  const { error } = await supabase
+    .from("players")
+    .update({ display_name: trimmed, first_name, last_name })
+    .eq("id", id)
+  if (error) throw postgrestError(error, "Could not rename this player.")
+}
+
 /** Operator edit of the player's own fields (name / current photo). */
 export async function updatePlayer(
   id: string,
-  patch: { display_name?: string; photo_url?: string | null }
+  patch: {
+    display_name?: string
+    photo_url?: string | null
+    nickname?: string | null
+    first_name?: string | null
+    last_name?: string | null
+  }
 ): Promise<void> {
   const { error } = await supabase.from("players").update(patch).eq("id", id)
   if (error) throw postgrestError(error, "Could not update this player.")

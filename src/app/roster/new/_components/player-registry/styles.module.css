@@ -1,0 +1,388 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.heading {
+  margin: 0;
+  padding-bottom: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--color-black);
+  border-bottom: 2px solid var(--color-primary);
+}
+
+.error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-danger);
+}
+
+.empty {
+  margin: 0;
+  padding: 12px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--color-grey-600);
+  font-style: italic;
+  text-align: center;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 16px;
+  min-height: 360px;
+
+  @media (--viewport-small) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Master list */
+.master {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--color-grey-400);
+  border-radius: 8px;
+  background: var(--color-grey-100);
+}
+
+.masterHead {
+  display: flex;
+  gap: 6px;
+}
+
+.search {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 32px;
+  padding: 6px 8px;
+  border: 1px solid var(--color-grey-400);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12px;
+  margin: 0;
+
+  &:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+  }
+}
+
+.addBtn {
+  flex: 0 0 auto;
+  width: 32px;
+  min-height: 32px;
+  border: none;
+  border-radius: 6px;
+  background: var(--color-black);
+  color: var(--color-white);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.addForm {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 6px;
+  background: var(--color-white);
+}
+
+.addInput {
+  min-height: 30px;
+  padding: 5px 8px;
+  border: 1px solid var(--color-grey-400);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 12px;
+  margin: 0;
+}
+
+.addConfirm {
+  min-height: 28px;
+  border: none;
+  border-radius: 4px;
+  background: var(--color-black);
+  color: var(--color-white);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  max-height: 420px;
+}
+
+.listItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-white);
+  }
+}
+
+.listItemActive {
+  background: var(--color-white);
+  box-shadow: inset 2px 0 0 var(--color-primary);
+}
+
+.listThumb {
+  position: relative;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--color-grey-400);
+}
+
+.listThumbImg {
+  object-fit: cover;
+}
+
+.listName {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-black);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Detail pane */
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--color-grey-400);
+  border-radius: 8px;
+  background: var(--color-white);
+}
+
+.detailHead {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.heroWrap {
+  position: relative;
+  flex: 0 0 auto;
+  width: 120px;
+  height: 120px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--color-grey-100);
+}
+
+.hero {
+  object-fit: cover;
+}
+
+.heroFallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 40px;
+  font-weight: 700;
+  color: var(--color-grey-600);
+}
+
+.detailFields {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.leagueBadge {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--color-grey-100);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--color-grey-700);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.fieldLabel {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--color-grey-600);
+}
+
+.nameInput {
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid var(--color-grey-400);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+
+  &:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+  }
+}
+
+.nicknameInput {
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-grey-400);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  margin: 0;
+
+  &:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+  }
+}
+
+.derived {
+  margin: 0;
+  font-size: 11px;
+  color: var(--color-grey-600);
+}
+
+.photoActions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.pasteRow {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.pasteInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 32px;
+  padding: 6px 8px;
+  border: 1px solid var(--color-grey-400);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12px;
+  margin: 0;
+
+  &:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+  }
+}
+
+.hint {
+  margin: 0;
+  font-size: 11px;
+  color: var(--color-grey-600);
+}
+
+.detailFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-grey-100);
+}
+
+.profileLink {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-black);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.archiveBtn {
+  padding: 6px 12px;
+  border: 1px solid #e0c4c4;
+  border-radius: 6px;
+  background: #fdf5f5;
+  color: var(--color-danger);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.detailEmpty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--color-grey-600);
+}
+
+.note {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--color-grey-600);
+}
