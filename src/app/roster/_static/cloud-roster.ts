@@ -50,6 +50,11 @@ export type CloudRosterState = {
        * legacy rows — load falls back to library-by-name until next Save.
        */
       photo_url?: string
+      /**
+       * Stable player id this slot is linked to (players registry). Written by
+       * the migration and preserved on every Save; omitted when unlinked.
+       */
+      player_id?: string
     }
   >
   branding: {

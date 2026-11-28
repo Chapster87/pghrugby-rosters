@@ -147,6 +147,9 @@ export function serializeRoster(write: RosterWrite): {
       }
       const title = slot.title?.trim()
       if (title) entry.title = title
+      // Keep the registry link across saves; the migration owns re-resolution.
+      const playerId = slot.playerId?.trim()
+      if (playerId) entry.player_id = playerId
       // Freeze the photo onto the slot so this Roster stops depending on the
       // live Player Library (deletes/renames/new photos elsewhere).
       const name = slot.name.trim()
@@ -226,6 +229,7 @@ export function deserializeRoster(row: CloudRosterRow): DeserializedRoster {
         title: "",
         position: def.position,
         photoUrl: "",
+        playerId: "",
       }
     }
   }
@@ -240,6 +244,8 @@ export function deserializeRoster(row: CloudRosterRow): DeserializedRoster {
       position: entry.label || def?.position || "Finisher",
       // Legacy rows omit photo_url — leave empty and resolve via library until Save.
       photoUrl: entry.photo_url ?? "",
+      // Preserve the registry link so a Save never drops it.
+      playerId: entry.player_id ?? "",
     }
   }
 

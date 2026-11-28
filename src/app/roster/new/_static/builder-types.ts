@@ -42,6 +42,11 @@ export type RosterSlotValue = {
    * pick/Save time). Survives library deletes/renames so past Rosters stay put.
    */
   photoUrl: string
+  /**
+   * Stable player id this slot is linked to (from the players registry).
+   * Preserved across saves so the link survives edits; empty when unlinked.
+   */
+  playerId?: string
 }
 
 /**
