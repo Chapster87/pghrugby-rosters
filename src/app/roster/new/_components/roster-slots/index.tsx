@@ -108,7 +108,10 @@ export default function RosterSlotsPanel({
                       placeholder="Player name"
                       aria-label={`Player name for jersey ${slot.number}`}
                       onChange={(name, playerId) =>
-                        onSlotChange(slot.number, { name, playerId })
+                        onSlotChange(
+                          slot.number,
+                          playerId ? { name, playerId } : { name }
+                        )
                       }
                       onCreatePlayer={onCreatePlayer}
                     />

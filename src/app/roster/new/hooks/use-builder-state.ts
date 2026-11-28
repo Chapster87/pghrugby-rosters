@@ -299,12 +299,11 @@ export function useBuilderState(
           // Re-resolve the registry link on every name change: set it when the
           // name matches a player, clear it otherwise. An explicit playerId in
           // the patch (e.g. a just-created player) wins over the lookup.
-          const playerId =
-            "playerId" in patch
-              ? (patch.playerId ?? "")
-              : nextName
-                ? (prev.playerIdsByName[nextName] ?? "")
-                : ""
+          const playerId = patch.playerId
+            ? patch.playerId
+            : nextName
+              ? (prev.playerIdsByName[nextName] ?? "")
+              : ""
           nextPatch = {
             ...patch,
             photoUrl: nextName ? libraryUrl : "",

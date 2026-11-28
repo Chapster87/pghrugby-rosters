@@ -331,7 +331,7 @@ export default function PlayerRegistryPanel({
         <div className={s.detail}>
           {selected ? (
             <>
-              <div className={s.detailHead}>
+              <div className={s.detailTop}>
                 <div className={s.heroWrap}>
                   {selected.photo_url ? (
                     <Image
@@ -348,135 +348,135 @@ export default function PlayerRegistryPanel({
                   )}
                 </div>
 
-                <div className={s.detailFields}>
-                  <span className={s.leagueBadge}>
-                    {LEAGUE_LABEL[selected.league]}
-                  </span>
-                  <label className={s.field}>
-                    <span className={s.fieldLabel}>Display name</span>
+                <div className={s.photoActions}>
+                  <Button
+                    type="button"
+                    size="small"
+                    onClick={handleReplacePhoto}
+                    isLoading={cloudinary.status === "loading"}
+                    disabled={!cloudinary.configured || busy !== null}
+                  >
+                    Replace photo
+                  </Button>
+                  <div className={s.pasteRow}>
                     <input
-                      key={`name-${selected.id}-${selected.display_name}`}
                       type="text"
-                      className={s.nameInput}
-                      defaultValue={selected.display_name}
-                      onBlur={(event) => {
-                        void commitName(event.currentTarget.value)
-                      }}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter") {
-                          event.preventDefault()
-                          event.currentTarget.blur()
-                        } else if (event.key === "Escape") {
-                          event.currentTarget.value = selected.display_name
-                          event.currentTarget.blur()
-                        }
-                      }}
+                      className={s.pasteInput}
+                      placeholder="…or paste an image URL"
+                      value={pasteUrl}
+                      onChange={(event) => setPasteUrl(event.target.value)}
                     />
-                  </label>
-                  <div className={s.nameRow}>
-                    <label className={s.field}>
-                      <span className={s.fieldLabel}>First name</span>
-                      <input
-                        key={`first-${selected.id}-${selected.first_name ?? ""}`}
-                        type="text"
-                        className={s.nameInput}
-                        placeholder="First"
-                        defaultValue={selected.first_name ?? ""}
-                        onBlur={(event) => {
-                          void commitFirstLast(
-                            event.currentTarget.value,
-                            selected.last_name ?? ""
-                          )
-                        }}
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter") {
-                            event.preventDefault()
-                            event.currentTarget.blur()
-                          }
-                        }}
-                      />
-                    </label>
-                    <label className={s.field}>
-                      <span className={s.fieldLabel}>Last name</span>
-                      <input
-                        key={`last-${selected.id}-${selected.last_name ?? ""}`}
-                        type="text"
-                        className={s.nameInput}
-                        placeholder="Last"
-                        defaultValue={selected.last_name ?? ""}
-                        onBlur={(event) => {
-                          void commitFirstLast(
-                            selected.first_name ?? "",
-                            event.currentTarget.value
-                          )
-                        }}
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter") {
-                            event.preventDefault()
-                            event.currentTarget.blur()
-                          }
-                        }}
-                      />
-                    </label>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="small"
+                      onClick={handlePastePhoto}
+                      disabled={!pasteUrl.trim() || busy !== null}
+                    >
+                      Use URL
+                    </Button>
                   </div>
-                  <label className={s.field}>
-                    <span className={s.fieldLabel}>Nickname</span>
-                    <input
-                      key={`nickname-${selected.id}`}
-                      type="text"
-                      className={s.nicknameInput}
-                      placeholder="Optional"
-                      defaultValue={selected.nickname ?? ""}
-                      onBlur={(event) => {
-                        void commitNickname(event.currentTarget.value)
-                      }}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter") {
-                          event.preventDefault()
-                          event.currentTarget.blur()
-                        }
-                      }}
-                    />
-                  </label>
+                  {!cloudinary.configured ? (
+                    <p className={s.hint}>
+                      Cloudinary isn&apos;t configured — paste a URL instead.
+                    </p>
+                  ) : null}
+                  {cloudinary.error ? (
+                    <p className={s.error}>{cloudinary.error}</p>
+                  ) : null}
                 </div>
               </div>
 
-              <div className={s.photoActions}>
-                <Button
-                  type="button"
-                  size="small"
-                  onClick={handleReplacePhoto}
-                  isLoading={cloudinary.status === "loading"}
-                  disabled={!cloudinary.configured || busy !== null}
-                >
-                  Replace photo
-                </Button>
-                <div className={s.pasteRow}>
+              <div className={s.fields}>
+                <span className={s.leagueBadge}>
+                  {LEAGUE_LABEL[selected.league]}
+                </span>
+                <label className={s.field}>
+                  <span className={s.fieldLabel}>Display name</span>
                   <input
+                    key={`name-${selected.id}-${selected.display_name}`}
                     type="text"
-                    className={s.pasteInput}
-                    placeholder="…or paste an image URL"
-                    value={pasteUrl}
-                    onChange={(event) => setPasteUrl(event.target.value)}
+                    className={s.nameInput}
+                    defaultValue={selected.display_name}
+                    onBlur={(event) => {
+                      void commitName(event.currentTarget.value)
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault()
+                        event.currentTarget.blur()
+                      } else if (event.key === "Escape") {
+                        event.currentTarget.value = selected.display_name
+                        event.currentTarget.blur()
+                      }
+                    }}
                   />
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="small"
-                    onClick={handlePastePhoto}
-                    disabled={!pasteUrl.trim() || busy !== null}
-                  >
-                    Use URL
-                  </Button>
+                </label>
+                <div className={s.nameRow}>
+                  <label className={s.field}>
+                    <span className={s.fieldLabel}>First name</span>
+                    <input
+                      key={`first-${selected.id}-${selected.first_name ?? ""}`}
+                      type="text"
+                      className={s.nameInput}
+                      placeholder="First"
+                      defaultValue={selected.first_name ?? ""}
+                      onBlur={(event) => {
+                        void commitFirstLast(
+                          event.currentTarget.value,
+                          selected.last_name ?? ""
+                        )
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") {
+                          event.preventDefault()
+                          event.currentTarget.blur()
+                        }
+                      }}
+                    />
+                  </label>
+                  <label className={s.field}>
+                    <span className={s.fieldLabel}>Last name</span>
+                    <input
+                      key={`last-${selected.id}-${selected.last_name ?? ""}`}
+                      type="text"
+                      className={s.nameInput}
+                      placeholder="Last"
+                      defaultValue={selected.last_name ?? ""}
+                      onBlur={(event) => {
+                        void commitFirstLast(
+                          selected.first_name ?? "",
+                          event.currentTarget.value
+                        )
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") {
+                          event.preventDefault()
+                          event.currentTarget.blur()
+                        }
+                      }}
+                    />
+                  </label>
                 </div>
-                {!cloudinary.configured ? (
-                  <p className={s.hint}>
-                    Cloudinary isn&apos;t configured — paste a URL instead.
-                  </p>
-                ) : null}
-                {cloudinary.error ? (
-                  <p className={s.error}>{cloudinary.error}</p>
-                ) : null}
+                <label className={s.field}>
+                  <span className={s.fieldLabel}>Nickname</span>
+                  <input
+                    key={`nickname-${selected.id}`}
+                    type="text"
+                    className={s.nicknameInput}
+                    placeholder="Optional"
+                    defaultValue={selected.nickname ?? ""}
+                    onBlur={(event) => {
+                      void commitNickname(event.currentTarget.value)
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault()
+                        event.currentTarget.blur()
+                      }
+                    }}
+                  />
+                </label>
               </div>
 
               <div className={s.detailFooter}>
