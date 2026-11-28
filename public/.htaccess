@@ -15,3 +15,9 @@ DirectoryIndex index.html
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^roster/([^/]+)/?$ /roster/00000000-0000-0000-0000-000000000000/index.html [L]
+
+# Serve the exported Player profile shell for unknown /players/<uuid>/ links.
+# Same nil-UUID sentinel pattern as the Roster shell above.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^players/([^/]+)/?$ /players/00000000-0000-0000-0000-000000000000/index.html [L]
