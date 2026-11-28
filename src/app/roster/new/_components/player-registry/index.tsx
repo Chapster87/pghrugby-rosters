@@ -173,7 +173,21 @@ export default function PlayerRegistryPanel({
     })
   }
 
-  async function handleReplacePhoto() {
+  async function handlePickPhoto() {
+    if (!selected) return
+    const assets = await cloudinary.pick({
+      surface: "playerPhoto",
+      league: selected.league,
+    })
+    const asset = assets[0]
+    if (!asset) return
+    await runAction("photo", async () => {
+      await updatePlayer(selected.id, { photo_url: asset.secureUrl })
+      await reload(selected.id)
+    })
+  }
+
+  async function handleUploadPhoto() {
     if (!selected) return
     const asset = await cloudinary.upload({
       surface: "playerPhoto",
@@ -342,11 +356,20 @@ export default function PlayerRegistryPanel({
                   <Button
                     type="button"
                     size="small"
-                    onClick={handleReplacePhoto}
+                    onClick={handlePickPhoto}
                     isLoading={cloudinary.status === "loading"}
                     disabled={!cloudinary.configured || busy !== null}
                   >
-                    Replace photo
+                    Choose from library
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="small"
+                    onClick={handleUploadPhoto}
+                    disabled={!cloudinary.configured || busy !== null}
+                  >
+                    Upload new
                   </Button>
                   <div className={s.pasteRow}>
                     <input
