@@ -117,10 +117,17 @@
   box-shadow: var(--box-shadow);
 }
 
+.photoColumn {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 160px;
+}
+
 .photoWrap {
   position: relative;
-  flex: 0 0 auto;
-  width: 160px;
+  width: 100%;
   height: 160px;
   border-radius: 12px;
   overflow: hidden;
@@ -261,20 +268,20 @@
 .photoActions {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
   gap: 8px;
-  margin-top: 8px;
+  width: 100%;
 }
 
 .pasteRow {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   width: 100%;
-  max-width: 420px;
 }
 
 .pasteInput {
-  flex: 1 1 auto;
+  flex: 1 1 100%;
   min-width: 0;
   min-height: 32px;
   padding: 6px 8px;

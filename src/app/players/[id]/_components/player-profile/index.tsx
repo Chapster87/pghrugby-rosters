@@ -270,20 +270,62 @@ export default function PlayerProfileShell() {
           ) : null}
 
           <section className={s.card}>
-            <div className={s.photoWrap}>
-              {player.photo_url ? (
-                <Image
-                  src={player.photo_url}
-                  alt=""
-                  fill
-                  className={s.photo}
-                  sizes="160px"
-                />
-              ) : (
-                <span className={s.photoFallback} aria-hidden="true">
-                  {player.display_name.charAt(0).toUpperCase()}
-                </span>
-              )}
+            <div className={s.photoColumn}>
+              <div className={s.photoWrap}>
+                {player.photo_url ? (
+                  <Image
+                    src={player.photo_url}
+                    alt=""
+                    fill
+                    className={s.photo}
+                    sizes="160px"
+                  />
+                ) : (
+                  <span className={s.photoFallback} aria-hidden="true">
+                    {player.display_name.charAt(0).toUpperCase()}
+                  </span>
+                )}
+              </div>
+
+              {isOperator ? (
+                <div className={s.photoActions}>
+                  <Button
+                    type="button"
+                    size="small"
+                    onClick={handleReplacePhoto}
+                    isLoading={cloudinary.status === "loading"}
+                    disabled={!cloudinary.configured || busy !== null}
+                  >
+                    Replace photo
+                  </Button>
+                  <div className={s.pasteRow}>
+                    <input
+                      type="text"
+                      className={s.pasteInput}
+                      placeholder="…or paste an image URL"
+                      value={pasteUrl}
+                      onChange={(event) => setPasteUrl(event.target.value)}
+                    />
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="small"
+                      onClick={handlePastePhoto}
+                      disabled={!pasteUrl.trim() || busy !== null}
+                    >
+                      Use URL
+                    </Button>
+                  </div>
+                  {!cloudinary.configured ? (
+                    <p className={s.hint}>
+                      Cloudinary isn&apos;t configured — paste a URL instead.
+                    </p>
+                  ) : null}
+                  {cloudinary.error ? (
+                    <p className={s.error}>{cloudinary.error}</p>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
 
             <div className={s.identity}>
@@ -376,46 +418,6 @@ export default function PlayerProfileShell() {
 
               {player.archived_at ? (
                 <span className={s.archived}>Archived</span>
-              ) : null}
-
-              {isOperator ? (
-                <div className={s.photoActions}>
-                  <Button
-                    type="button"
-                    size="small"
-                    onClick={handleReplacePhoto}
-                    isLoading={cloudinary.status === "loading"}
-                    disabled={!cloudinary.configured || busy !== null}
-                  >
-                    Replace photo
-                  </Button>
-                  <div className={s.pasteRow}>
-                    <input
-                      type="text"
-                      className={s.pasteInput}
-                      placeholder="…or paste an image URL"
-                      value={pasteUrl}
-                      onChange={(event) => setPasteUrl(event.target.value)}
-                    />
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="small"
-                      onClick={handlePastePhoto}
-                      disabled={!pasteUrl.trim() || busy !== null}
-                    >
-                      Use URL
-                    </Button>
-                  </div>
-                  {!cloudinary.configured ? (
-                    <p className={s.hint}>
-                      Cloudinary isn&apos;t configured — paste a URL instead.
-                    </p>
-                  ) : null}
-                  {cloudinary.error ? (
-                    <p className={s.error}>{cloudinary.error}</p>
-                  ) : null}
-                </div>
               ) : null}
             </div>
 
