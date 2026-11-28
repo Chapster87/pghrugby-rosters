@@ -4,6 +4,7 @@ import { useState, type KeyboardEvent } from "react"
 import Image from "next/image"
 
 import { toDriveDirectLink } from "../../_helpers/drive-url"
+import { useCloudinaryWidget } from "../../hooks/use-cloudinary-widget"
 
 import s from "./styles.module.css"
 
@@ -35,6 +36,16 @@ export default function BackgroundImagePanel({
   const [url, setUrl] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [saveMsg, setSaveMsg] = useState<string | null>(null)
+  const cloudinary = useCloudinaryWidget()
+
+  async function handlePick() {
+    const assets = await cloudinary.pick({ surface: "background" })
+    const asset = assets[0]
+    if (!asset) return
+    setError(null)
+    setSaveMsg(null)
+    onChange(asset.secureUrl)
+  }
 
   function applyLink(rawUrl: string) {
     const converted = toDriveDirectLink(rawUrl, 1600)
@@ -98,6 +109,14 @@ export default function BackgroundImagePanel({
       <div className={s.actions}>
         <button
           type="button"
+          className={s.pickBtn}
+          onClick={handlePick}
+          disabled={!cloudinary.configured}
+        >
+          Choose photo
+        </button>
+        <button
+          type="button"
           className={s.applyBtn}
           onClick={() => {
             if (url.trim()) applyLink(url)
@@ -113,6 +132,7 @@ export default function BackgroundImagePanel({
       </div>
 
       {error ? <p className={s.error}>{error}</p> : null}
+      {cloudinary.error ? <p className={s.error}>{cloudinary.error}</p> : null}
       {saveMsg ? <p className={s.note}>{saveMsg}</p> : null}
 
       <div className={s.defaultsRow}>

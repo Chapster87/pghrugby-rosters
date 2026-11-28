@@ -100,6 +100,30 @@
   background: var(--color-grey-100);
 }
 
+/* Primary: open the Cloudinary Media Library. */
+.pickBtn {
+  appearance: none;
+  border: none;
+  background: var(--color-black);
+  color: var(--color-white);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--color-grey-900);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
 .clearBtn {
   appearance: none;
   border: none;

@@ -6,6 +6,7 @@ import Image from "next/image"
 import type { Sponsors } from "../../_static/builder-types"
 import { SPONSOR_SLOT_COUNT } from "../../_static/builder-types"
 import { toDriveDirectLink } from "../../_helpers/drive-url"
+import { useCloudinaryWidget } from "../../hooks/use-cloudinary-widget"
 import { LEAGUE_LABEL, type LeagueId } from "../../../_static/cloud-roster"
 
 import s from "./styles.module.css"
@@ -45,9 +46,26 @@ export default function SponsorsPanel({
   const [url, setUrl] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [saveMsg, setSaveMsg] = useState<string | null>(null)
+  const cloudinary = useCloudinaryWidget()
 
   const filledCount = sponsors.filter(Boolean).length
   const leagueLabel = league ? LEAGUE_LABEL[league] : ""
+
+  async function handlePick() {
+    if (filledCount >= SPONSOR_SLOT_COUNT) {
+      setError(
+        `All ${SPONSOR_SLOT_COUNT} sponsor slots are filled — remove one first.`
+      )
+      return
+    }
+    const assets = await cloudinary.pick({ surface: "sponsor" })
+    const asset = assets[0]
+    if (!asset) return
+    const nextIndex = sponsors.findIndex((src) => !src)
+    onUpdateSlot(nextIndex, asset.secureUrl)
+    setError(null)
+    setSaveMsg(null)
+  }
 
   function handleAdd(event: FormEvent) {
     event.preventDefault()
@@ -121,6 +139,14 @@ export default function SponsorsPanel({
           />
         </label>
         <div className={s.addAction}>
+          <button
+            type="button"
+            className={s.pickBtn}
+            onClick={handlePick}
+            disabled={!cloudinary.configured}
+          >
+            Choose photo
+          </button>
           <button type="submit" className={s.addBtn}>
             Add
           </button>
@@ -128,6 +154,7 @@ export default function SponsorsPanel({
       </form>
 
       {error ? <p className={s.error}>{error}</p> : null}
+      {cloudinary.error ? <p className={s.error}>{cloudinary.error}</p> : null}
 
       {filledCount === 0 ? (
         <p className={s.empty}>No sponsor logos yet — add them above.</p>

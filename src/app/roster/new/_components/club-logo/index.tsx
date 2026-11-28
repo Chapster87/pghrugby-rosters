@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react"
 import Image from "next/image"
 
 import { toDriveDirectLink } from "../../_helpers/drive-url"
+import { useCloudinaryWidget } from "../../hooks/use-cloudinary-widget"
 
 import s from "./styles.module.css"
 
@@ -27,6 +28,15 @@ export default function ClubLogoPanel({
 }: ClubLogoPanelProps) {
   const [url, setUrl] = useState("")
   const [error, setError] = useState<string | null>(null)
+  const cloudinary = useCloudinaryWidget()
+
+  async function handlePick() {
+    const assets = await cloudinary.pick({ surface: "clubLogo" })
+    const asset = assets[0]
+    if (!asset) return
+    setError(null)
+    onChange(asset.secureUrl)
+  }
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -68,6 +78,14 @@ export default function ClubLogoPanel({
           />
         </label>
         <div className={s.addAction}>
+          <button
+            type="button"
+            className={s.pickBtn}
+            onClick={handlePick}
+            disabled={!cloudinary.configured}
+          >
+            Choose photo
+          </button>
           <button type="submit" className={s.addBtn}>
             Set logo
           </button>
@@ -75,6 +93,7 @@ export default function ClubLogoPanel({
       </form>
 
       {error ? <p className={s.error}>{error}</p> : null}
+      {cloudinary.error ? <p className={s.error}>{cloudinary.error}</p> : null}
 
       {value ? (
         <button
