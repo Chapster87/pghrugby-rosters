@@ -53,6 +53,7 @@ export default function RosterEditor({ builder }: RosterEditorProps) {
             draft={builder.draft}
             playerLibrary={builder.playerLibrary}
             onSlotChange={builder.updateRosterSlot}
+            onCreatePlayer={builder.addPlayer}
           />
         </Tabs.Content>
 

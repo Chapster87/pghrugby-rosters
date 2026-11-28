@@ -80,3 +80,35 @@
   font-style: italic;
   color: var(--color-grey-500);
 }
+
+.addOption {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px;
+  border: none;
+  border-top: 1px solid var(--color-grey-200);
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-primary);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--color-grey-100);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.error {
+  margin: 0;
+  padding: 6px 8px;
+  font-size: 12px;
+  color: var(--color-danger);
+}

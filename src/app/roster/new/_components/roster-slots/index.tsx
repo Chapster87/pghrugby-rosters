@@ -8,6 +8,7 @@ import type {
   PlayerLibrary,
   RosterSlotValue,
 } from "../../_static/builder-types"
+import type { PlayerRow } from "../../../../players/_static/player"
 import {
   ROSTER_SLOT_GROUPS,
   getRosterSlotsByGroup,
@@ -21,6 +22,8 @@ type RosterSlotsPanelProps = {
   draft: Draft
   playerLibrary: PlayerLibrary
   onSlotChange: (number: number, patch: Partial<RosterSlotValue>) => void
+  /** Register a typed name as a new player, for the inline add action. */
+  onCreatePlayer?: (name: string) => Promise<PlayerRow | null>
 }
 
 /**
@@ -33,6 +36,7 @@ export default function RosterSlotsPanel({
   draft,
   playerLibrary,
   onSlotChange,
+  onCreatePlayer,
 }: RosterSlotsPanelProps) {
   // Names already placed in any Roster Slot — the combobox hides them from
   // every dropdown so each library player can only be picked once per Roster.
@@ -103,7 +107,10 @@ export default function RosterSlotsPanel({
                       usedElsewhere={usedNames}
                       placeholder="Player name"
                       aria-label={`Player name for jersey ${slot.number}`}
-                      onChange={(name) => onSlotChange(slot.number, { name })}
+                      onChange={(name, playerId) =>
+                        onSlotChange(slot.number, { name, playerId })
+                      }
+                      onCreatePlayer={onCreatePlayer}
                     />
                     <input
                       id={`title-${slot.number}`}

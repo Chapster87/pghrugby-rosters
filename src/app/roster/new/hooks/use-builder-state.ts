@@ -34,7 +34,11 @@ import {
   removePlayerLibraryEntry as removeCloudPlayerLibraryEntry,
   upsertPlayerLibraryEntries,
 } from "../../_helpers/player-library"
-import { fetchPlayerRegistry } from "../../../players/_helpers/players"
+import {
+  createPlayer,
+  fetchPlayerRegistry,
+} from "../../../players/_helpers/players"
+import type { PlayerRow } from "../../../players/_static/player"
 import {
   fetchLeagueDefaults,
   upsertLeagueDefaults,
@@ -79,6 +83,8 @@ export type UseBuilderStateResult = {
     library: PlayerLibrary,
     idsByName?: Record<string, string>
   ) => void
+  /** Create a registry player and make it immediately selectable. */
+  addPlayer: (name: string) => Promise<PlayerRow | null>
   upsertPlayerLibraryEntry: (name: string, photoUrl: string) => void
   removePlayerLibraryEntry: (name: string) => void
   /**
@@ -291,11 +297,14 @@ export function useBuilderState(
               ? prev.playerLibrary[nextName]
               : ""
           // Re-resolve the registry link on every name change: set it when the
-          // name matches a player, clear it otherwise. Keeps player_id correct
-          // without a separate reconcile pass.
-          const playerId = nextName
-            ? (prev.playerIdsByName[nextName] ?? "")
-            : ""
+          // name matches a player, clear it otherwise. An explicit playerId in
+          // the patch (e.g. a just-created player) wins over the lookup.
+          const playerId =
+            "playerId" in patch
+              ? (patch.playerId ?? "")
+              : nextName
+                ? (prev.playerIdsByName[nextName] ?? "")
+                : ""
           nextPatch = {
             ...patch,
             photoUrl: nextName ? libraryUrl : "",
@@ -537,6 +546,32 @@ export function useBuilderState(
     }))
   }, [])
 
+  /**
+   * Create a player in the registry and add it to the working maps, so a slot
+   * can link to it immediately without a reload.
+   */
+  const addPlayer = useCallback(
+    async (name: string): Promise<PlayerRow | null> => {
+      const league = state.draft.league
+      const trimmed = name.trim()
+      if (!league || !trimmed) return null
+      const player = await createPlayer({ display_name: trimmed, league })
+      setState((prev) => ({
+        ...prev,
+        playerLibrary: {
+          ...prev.playerLibrary,
+          [player.display_name]: player.photo_url ?? "",
+        },
+        playerIdsByName: {
+          ...prev.playerIdsByName,
+          [player.display_name]: player.id,
+        },
+      }))
+      return player
+    },
+    [state.draft.league]
+  )
+
   const clubLogoSrc = useMemo(
     () => resolveClubLogoSrc(state.clubLogo),
     [state.clubLogo]
@@ -557,6 +592,7 @@ export function useBuilderState(
     updateMatchDetails,
     updateRosterSlot,
     setPlayerLibrary,
+    addPlayer,
     upsertPlayerLibraryEntry,
     removePlayerLibraryEntry,
     renamePlayerLibraryEntry,
